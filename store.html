@@ -696,7 +696,8 @@ function init(){
   byCode=new Map(items.map(i=>[String(i.code),i]));
   S.cart=S.cart.filter(l=>byCode.has(String(l.c))&&l.q>0);
   const st=D.settings||{};
-  if(st["نص الشريط"]&&st["إظهار الشريط"]!=="لا"&&ls.g("bn")!==st["نص الشريط"]){$("#bannerTxt").textContent=st["نص الشريط"];$("#banner").classList.add("show")}else $("#banner").classList.remove("show");
+  const bt=st["نص الشريط"]||st["نص البانر"],bs=st["إظهار الشريط"]||st["إظهار البانر"];
+  if(bt&&bs!=="لا"&&ls.g("bn")!==bt){$("#bannerTxt").textContent=bt;$("#banner").classList.add("show")}else $("#banner").classList.remove("show");
   $("#info").innerHTML=`<div class="info-card"><div class="info-head">${esc(NAME)}</div><div class="info-grid"><div>للاتصال: <a href="tel:+${WA}" dir="ltr">${TEL}</a></div>${st["العنوان"]?`<div>العنوان: ${esc(st["العنوان"])}</div>`:""}${st["الدوام"]?`<div>الدوام: ${esc(st["الدوام"])}</div>`:""}${st["وقت البيع"]?`<div>وقت البيع: ${esc(st["وقت البيع"])}</div>`:""}</div></div>`;
   chips();render();bar();
 }
