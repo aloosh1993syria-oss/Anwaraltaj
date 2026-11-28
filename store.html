@@ -693,9 +693,20 @@ $("#send").onclick=()=>{
   const m=message();
   $("#sheet").classList.remove("open");$("#waNum").textContent="+"+WA;
   const f=buildOrderFile();
-  $("#dFile").hidden=!(f&&navigator.canShare&&navigator.canShare({files:[f]}));
+  const hook=((D.settings||{})["رابط استلام الطلبات"]||"").trim();
+  if(/^https:\/\//.test(hook)){
+    try{
+      const cnt=S.cart.length;
+      const send=b64=>fetch(hook,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({shop:clean($("#shop").value),phone:clean($("#phone").value),text:m,count:cnt,file:b64})}).catch(()=>{});
+      if(f)f.arrayBuffer().then(buf=>{let s2="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i++)s2+=String.fromCharCode(u[i]);send(btoa(s2))});
+      else send("");
+    }catch(e){}
+    $("#dFile").hidden=true;
+  }else{
+    $("#dFile").hidden=!(f&&navigator.canShare&&navigator.canShare({files:[f]}));
+  }
   $("#done").classList.add("open");
-  location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(m);
+  setTimeout(()=>{location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(m)},hook?350:0);
 };
 $("#dFile").onclick=()=>{
   const f=buildOrderFile();if(!f)return;
