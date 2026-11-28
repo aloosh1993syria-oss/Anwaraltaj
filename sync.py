@@ -16,7 +16,6 @@ def price(v):
     v=re.sub(r"[^0-9.]","",v.replace(",",""))
     try:return float(v) if v else 0
     except:return 0
-# أسماء البنود المقبولة (بأي كتابة للهمزات) -> الاسم الموحّد
 KEYS={"نص الشريط":"نص الشريط","نص البانر":"نص الشريط","اظهار الشريط":"إظهار الشريط","اظهار البانر":"إظهار الشريط",
 "اظهار الاسعار":"إظهار الأسعار","الدوام":"الدوام","وقت البيع":"وقت البيع","العنوان":"العنوان","الحد الادني":"الحد الأدنى"}
 YES={"نعم","ايوه","اي","yes","true","1","on"}
@@ -46,7 +45,7 @@ for x in rows:
         priced_in_sheet+=1
         if first_raw is None:first_raw=x[9]
     it={"code":x[0].strip(),"name":x[1].strip(),"u1":x[2].strip(),"u2":x[3].strip(),"c2":n(x[4]),"u3":x[5].strip(),"c3":n(x[6]),"cat":x[7].strip(),"sale":x[8].strip()}
-    if show and p: it["price"]=p   # الأسعار ما بتنكتب بالملف العام إلا إذا الإظهار = نعم
+    if show and p: it["price"]=p
     items.append(it)
 if len(items)<10:
     raise SystemExit("الشيت فاضي أو ناقص، ما تم التحديث")
