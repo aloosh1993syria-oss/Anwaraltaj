@@ -1,5 +1,5 @@
 import csv,io,json,urllib.request,urllib.parse
-ID="14CZvds4D19tHYL7vy5xwIibjJSRft4KL853RMXN1Pv0"
+ID="12tQHdv3A0-9W66s-xIJZ3VkbjumE2EnzwlG2MsVPqlc"
 def get(sheet=None):
     u=f"https://docs.google.com/spreadsheets/d/{ID}/gviz/tq?tqx=out:csv"
     if sheet: u+="&sheet="+urllib.parse.quote(sheet)
