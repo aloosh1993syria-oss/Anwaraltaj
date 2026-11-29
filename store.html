@@ -738,6 +738,21 @@ function init(){
   chips();render();bar();
 }
 init();
-fetch("items.json?"+Date.now()).then(r=>r.json()).then(j=>{if(j&&j.items&&j.items.length){D=j;init()}}).catch(()=>{});
+/* ===== عدّاد الزيارات (يُسجَّل في الشيت فقط) ===== */
+function track(){
+  try{
+    if(location.search.includes("me=1"))ls.s("noTrack","1");
+    if(location.search.includes("me=0"))ls.s("noTrack","");
+    if(ls.g("noTrack"))return;
+    if(sessionStorage.getItem("v1"))return;
+    const hook=((D.settings||{})["رابط استلام الطلبات"]||"").trim();
+    if(!/^https:\/\//.test(hook))return;
+    sessionStorage.setItem("v1","1");
+    let id=ls.g("vid");if(!id){id=Math.random().toString(36).slice(2,10);ls.s("vid",id)}
+    const dev=/Mobi|Android|iPhone/i.test(navigator.userAgent)?"موبايل":"كمبيوتر";
+    fetch(hook,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({t:"visit",id:id,dev:dev})}).catch(()=>{});
+  }catch(e){}
+}
+fetch("items.json?"+Date.now()).then(r=>r.json()).then(j=>{if(j&&j.items&&j.items.length){D=j;init()}}).catch(()=>{}).then(track);
 </script>
 </body></html>
