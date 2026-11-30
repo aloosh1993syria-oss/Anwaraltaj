@@ -15,8 +15,9 @@ def pf(v):
     except:return 0
 items=[]
 for x in rows:
-    x=(x+[""]*10)[:10]
+    x=(x+[""]*11)[:11]
     if not x[0].strip() or not x[1].strip(): continue
+    if x[10].strip() in ("لا","no","No","0","مخفي"): continue
     items.append({"code":x[0].strip(),"name":x[1].strip(),"u1":PAT.sub("",x[2]).strip(),"u2":x[3].strip(),"c2":n(x[4]),"u3":x[5].strip(),"c3":n(x[6]),"cat":x[7].strip(),"sale":x[8].strip(),"price":pf(x[9])})
 st={}
 try:
