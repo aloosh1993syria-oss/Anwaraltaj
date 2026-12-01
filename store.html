@@ -482,9 +482,18 @@ function opts(it){
   if(it.u3)o.push({i:3,l:it.u3+(it.c3?" ("+it.c3+" "+it.u1+")":"")});
   if(!o.length)o.push({i:1,l:"وحدة"});
   const s=it.sale||"";
+  if(s.includes("افتراضي"))return o;
   if(s.includes("طرد")&&o.length>1)return o.slice(1);
   if(s.includes("قطعة"))return [o[0]];
   return o;
+}
+function boxOpt(o){return o.find(x=>/^\s*طرد/.test(x.l))||(o.length>1?o[o.length-1]:o[0])}
+const nz=t=>String(t||"").replace(/[ةه]/g,"ه").replace(/[أإآ]/g,"ا").trim();
+function dfltOpt(it,o){
+  const m=(it.sale||"").match(/افتراضي\s*(\S+)/);if(!m)return null;
+  const w=nz(m[1]);
+  const f=o.find(x=>nz(x.l.replace(/ \(.*\)/,""))===w)||o.find(x=>nz(x.l).startsWith(w));
+  return f||(w==="طرد"?boxOpt(o):null);
 }
 const showPrices=()=>((D.settings||{})["إظهار الأسعار"]||"").trim()==="نعم";
 const fmt=n=>(Math.round((+n||0)*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -492,7 +501,7 @@ function priceOf(it,i){
   const p=+it.price||0;if(!p)return 0;
   const k=i==1?1:i==2?it.c2:it.c3;return k?p*k:0;
 }
-function curU(it){const o=opts(it),u=S.u[it.code];return o.some(x=>x.i==u)?u:o[0].i}
+function curU(it){const o=opts(it),u=S.u[it.code];if(o.some(x=>x.i==u))return u;const f=dfltOpt(it,o);return f?f.i:o[0].i}
 function lbl(it,i){const o=opts(it).find(x=>x.i==i);return o?o.l.replace(/ \(.*\)/,""):""}
 
 /* ===== أيقونة حسب الاسم ===== */
