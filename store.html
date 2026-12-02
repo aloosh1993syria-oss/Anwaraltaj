@@ -657,7 +657,7 @@ $("#rev").addEventListener("input",e=>{
 $("#clearCart").onclick=()=>{if(confirm("إفراغ السلة بالكامل؟")){S.cart=[];S.n={};save();bar();closeSheet()}};
 
 /* ===== بناء الرسالة ===== */
-const clean=s=>String(s||"").replace(/[#\r\n]+/g," ").replace(/\s+/g," ").trim();
+const clean=s=>String(s||"").replace(/[#\r\n\t]+/g," ").replace(/\s+/g," ").trim();
 function message(){
   const shop=clean($("#shop").value),ph=clean($("#phone").value),g=clean($("#gnote").value);
   let m="طلبية جديدة – "+NAME+"\nالمحل: "+shop+(ph?"\nالموبايل: "+ph:"")+"\n\n";
@@ -691,7 +691,8 @@ function buildOrderFile(){
   for(const l of S.cart){
     const it=byCode.get(String(l.c));if(!it)return null;
     const g=GUIDS[String(l.c)];if(!g)return null;
-    L.push("I="+g+"\t"+l.q+"\t"+curU(it)+"\t0.00\t0\t0.00\tصالة المبيع\t\t0\t0\t0\t0\t0\t0\t0.00\t\t\t01-01-1980\t01-01-1980\t0.00\t");
+    const bn=clean(S.n[l.c]);
+    L.push("I="+g+"\t"+l.q+"\t"+curU(it)+"\t0.00\t0\t0.00\tصالة المبيع\t"+bn+"\t0\t0\t0\t0\t0\t0\t0.00\t\t\t01-01-1980\t01-01-1980\t0.00\t");
   }
   if(!L.length)return null;
   try{return new File([encA("V=2.0\n"+L.join("\n")+"\n")],"order.txt",{type:"text/plain"})}catch(e){return null}
