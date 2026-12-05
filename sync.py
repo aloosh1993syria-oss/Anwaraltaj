@@ -40,10 +40,11 @@ try:
 except Exception as e: print("settings:",e)
 items=[]
 for x in rows:
-    x=(x+[""]*11)[:11]
+    x=(x+[""]*12)[:12]
     if not x[0].strip() or not x[1].strip(): continue
     if x[10].strip() in ("لا","no","No","0","مخفي"): continue
     items.append({"code":x[0].strip(),"name":x[1].strip(),"u1":PAT.sub("",x[2]).strip(),"u2":x[3].strip(),"c2":n(x[4]),"u3":x[5].strip(),"c3":n(x[6]),"cat":x[7].strip(),"sale":x[8].strip(),"price":pf(x[9])})
+    if x[11].strip()=="نعم": items[-1]["new"]=1
 P=prices_tab(st.get("عمود السعر","السعر"))
 if P is None:
     # حماية: التبويب مفقود/فاضي -> نحافظ على آخر أسعار معروفة، وإلا عمود J
@@ -78,5 +79,19 @@ else:
             if t in byc: byc[t]["price"]=p;hit+=1
     print(f"مواد ظاهرة بسعر: {sum(1 for i in items if i['price'])} من {len(items)}")
     print(f"أسعار طُبّقت: {hit} | مطابقة بدون أصفار: {fuzzy} | رموز بالتصدير بلا مادة: {len(missing)}",missing[:15])
+# الأكثر مبيعا: تبويب يكتبه لوحة التحكم (الرمز، عدد الطلبات)
+try:
+    bt=get("الأكثر مبيعا")
+    if bt and len(bt[0])>1 and bt[0][0].strip()=="الرمز" and bt[0][1].strip()=="عدد الطلبات":
+        rk={}
+        for r in bt[1:]:
+            c=r[0].strip() if r else ""
+            if c and c not in rk: rk[c]=len(rk)+1
+        for it in items:
+            if it["code"] in rk: it["best"]=rk[it["code"]]
+        print("الأكثر مبيعا:",sum(1 for i in items if i.get("best")))
+    else: print("تبويب الأكثر مبيعا غير موجود بعد")
+except Exception as e: print("best:",e)
+print("جديد:",sum(1 for i in items if i.get("new")))
 json.dump({"items":items,"settings":st},open("items.json","w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
 print(len(items))

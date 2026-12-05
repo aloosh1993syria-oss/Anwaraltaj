@@ -95,6 +95,16 @@ header .wrap{padding:12px 16px 10px}
 .chips::-webkit-scrollbar{display:none}
 .chips button{font:inherit;font-size:13px;font-weight:700;padding:7px 15px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--mute);cursor:pointer;white-space:nowrap;transition:all .18s;backdrop-filter:blur(10px)}
 .chips button:hover{border-color:var(--line-2);color:var(--ink-2)}
+.chips button.spc{font-weight:800}
+.chips button.spc-new{border-color:#ef6c00;color:#e65100;background:#fff3e0}
+.chips button.spc-best{border-color:#b8860b;color:#8a6508;background:#fff8dc}
+.chips button.spc-new.sel{background:#ef6c00;border-color:#ef6c00;color:#fff;box-shadow:0 4px 14px -3px rgba(239,108,0,.5)}
+.chips button.spc-best.sel{background:#d4a017;border-color:#d4a017;color:#fff;box-shadow:0 4px 14px -3px rgba(212,160,23,.5)}
+:root[data-theme="dark"] .chips button.spc-new:not(.sel){background:#3b2410;color:#ffb74d}
+:root[data-theme="dark"] .chips button.spc-best:not(.sel){background:#3a2f0a;color:#ffd54f}
+.item.isnew{box-shadow:inset 0 0 0 1.5px #ef6c00}
+.bdg{display:inline-block;font-size:10.5px;font-weight:800;color:#fff;border-radius:6px;padding:1px 7px;margin-inline-end:5px}
+.bdg.n{background:#ef6c00}.bdg.b{background:#d4a017}
 .chips button.sel{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);box-shadow:0 4px 14px -3px rgba(13,110,82,.4)}
 
 /* ===== Banner ===== */
@@ -535,10 +545,10 @@ function icon(it){
 function noteLabel(n){return n?"✎ "+(n.length>28?n.slice(0,28)+"…":n):"＋ ملاحظة"}
 function card(it){
   const c=it.code,o=opts(it),u=curU(it),q=qOf(c),note=S.n[c]||"";
-  return `<div class="item${q?" on":""}" data-c="${esc(c)}">
+  return `<div class="item${q?" on":""}${it.new?" isnew":""}" data-c="${esc(c)}">
   <div class="thumb"><svg><use href="${icon(it)}"/></svg></div>
   <div class="info">
-    <div class="cat-tag">${esc(it.cat)}</div>
+    <div class="cat-tag">${it.new?'<span class="bdg n">جديد</span>':""}${it.best?'<span class="bdg b">🔥 الأكثر مبيعاً</span>':""}${esc(it.cat)}</div>
     <div class="nm">${esc(it.name)}</div>
     <div class="sub-row"><div class="units">${o.map(x=>`<button type="button" data-a="u" data-i="${x.i}" class="${x.i==u?"sel":""}">${esc(x.l)}</button>`).join("")}</div>${showPrices()&&priceOf(it,u)?`<span class="price">${fmt(priceOf(it,u))} ل.س</span>`:""}</div>
     <button type="button" class="note-btn${note?" has":""}" data-a="n">${esc(noteLabel(note))}</button>
@@ -561,11 +571,14 @@ function repaintAll(){document.querySelectorAll("#list .item").forEach(e=>repain
 function render(){
   const t=norm($("#q").value.trim());
   L=items.filter(i=>{
-    if(cat!=="الكل"&&i.cat!==cat)return false;
+    if(cat==="__new"){if(!i.new)return false}
+    else if(cat==="__best"){if(!i.best)return false}
+    else if(cat!=="الكل"&&i.cat!==cat)return false;
     if(view==="sel"&&!qOf(i.code))return false;
     if(t){const h=norm(i.name+" "+i.cat+" "+i.code);if(!t.split(/\s+/).every(w=>h.includes(w)))return false}
     return true;
   });
+  if(cat==="__best")L.sort((a,b)=>a.best-b.best);
   $("#countLbl").textContent="عرض "+L.length+" من أصل "+items.length+" صنف";
   $("#list").innerHTML="";shown=0;
   if(!L.length){$("#list").innerHTML='<div class="empty"><svg><use href="#ic-empty"/></svg><div>لا توجد مواد مطابقة لبحثك</div></div>';$("#sentinel").hidden=true;return}
@@ -580,7 +593,12 @@ function more(){
 function chips(){
   const n={};items.forEach(i=>{if(i.cat)n[i.cat]=(n[i.cat]||0)+1});
   const cs=["الكل",...Object.keys(n).sort((a,b)=>n[b]-n[a])];
-  $("#chips").innerHTML=cs.map(c=>`<button type="button" class="${c===cat?"sel":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  const sp=[];
+  if(items.some(i=>i.new))sp.push(["__new","🆕 جديد","spc spc-new"]);
+  if(items.some(i=>i.best))sp.push(["__best","🔥 الأكثر مبيعاً","spc spc-best"]);
+  if(cat==="__new"&&!items.some(i=>i.new)||cat==="__best"&&!items.some(i=>i.best))cat="الكل";
+  const all=[["الكل","الكل",""],...sp,...cs.slice(1).map(c=>[c,c,""])];
+  $("#chips").innerHTML=all.map(([v,l,k])=>`<button type="button" class="${k} ${v===cat?"sel":""}" data-cat="${esc(v)}">${esc(l)}</button>`).join("");
 }
 $("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;cat=b.dataset.cat;chips();render();window.scrollTo({top:0})});
 let qt;$("#q").addEventListener("input",()=>{$("#clearQ").classList.toggle("show",!!$("#q").value);clearTimeout(qt);qt=setTimeout(render,120)});
