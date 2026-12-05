@@ -40,11 +40,11 @@ try:
 except Exception as e: print("settings:",e)
 items=[]
 for x in rows:
-    x=(x+[""]*12)[:12]
+    x=(x+[""]*13)[:13]
     if not x[0].strip() or not x[1].strip(): continue
     if x[10].strip() in ("لا","no","No","0","مخفي"): continue
     items.append({"code":x[0].strip(),"name":x[1].strip(),"u1":PAT.sub("",x[2]).strip(),"u2":x[3].strip(),"c2":n(x[4]),"u3":x[5].strip(),"c3":n(x[6]),"cat":x[7].strip(),"sale":x[8].strip(),"price":pf(x[9])})
-    if x[11].strip()=="نعم": items[-1]["new"]=1
+    if x[12].strip()=="نعم": items[-1]["new"]=1
 P=prices_tab(st.get("عمود السعر","السعر"))
 if P is None:
     # حماية: التبويب مفقود/فاضي -> نحافظ على آخر أسعار معروفة، وإلا عمود J
