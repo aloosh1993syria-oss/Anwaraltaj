@@ -496,7 +496,8 @@ function dfltOpt(it,o){
   return f||(w==="طرد"?boxOpt(o):null);
 }
 const showPrices=()=>((D.settings||{})["إظهار الأسعار"]||"").trim()==="نعم";
-const fmt=n=>(Math.round((+n||0)*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const zerosOn=()=>((D.settings||{})["إظهار الأصفار"]||"").trim()!=="لا";
+const fmt=n=>(Math.round((+n||0)*100)/100).toLocaleString("en-US",{minimumFractionDigits:zerosOn()?2:0,maximumFractionDigits:2});
 function priceOf(it,i){
   const p=+it.price||0;if(!p)return 0;
   const k=i==1?1:i==2?it.c2:it.c3;return k?p*k:0;
