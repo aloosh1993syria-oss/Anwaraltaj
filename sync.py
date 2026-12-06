@@ -93,5 +93,13 @@ try:
     else: print("تبويب الأكثر مبيعا غير موجود بعد")
 except Exception as e: print("best:",e)
 print("جديد:",sum(1 for i in items if i.get("new")))
-json.dump({"items":items,"settings":st},open("items.json","w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
+# المعرّفات: تبويب "معرّفات" تكتبه لوحة التحكم (الرمز، المعرّف)
+G={}
+try:
+    gt=get("معرّفات")
+    for r in gt[1:]:
+        if len(r)>1 and re.fullmatch(r"[0-9a-fA-F-]{36}",r[1].strip()) and r[0].strip(): G[r[0].strip()]=r[1].strip().lower()
+    print("معرّفات من التبويب:",len(G))
+except Exception as e: print("guids:",e)
+json.dump({"items":items,"settings":st,"guids":G},open("items.json","w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
 print(len(items))
