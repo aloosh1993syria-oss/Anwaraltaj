@@ -288,6 +288,12 @@ textarea{resize:vertical;min-height:60px}
 #sentinel{padding:6px 0 16px}
 #sentinel .btn{margin:0}
 .meta-bar{min-height:20px}
+
+#lg{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg,#f4f7f5);color:var(--ink,#14231a)}
+#lg .bx{width:100%;max-width:380px;background:var(--surface,#fff);border:1px solid var(--line,#dde5e0);border-radius:20px;padding:24px 20px;box-shadow:0 18px 50px -18px rgba(0,0,0,.35);text-align:center}
+#lg h2{margin:0 0 4px;font-size:20px}#lg p{margin:0 0 16px;color:var(--mut,#66786c);font-size:14px}
+#lg input{width:100%;font:inherit;padding:13px 14px;border:1.5px solid var(--line,#dde5e0);border-radius:13px;background:transparent;color:inherit;margin-bottom:10px;text-align:center}
+#lg #lgErr,#lg #rgErr{min-height:20px;color:#d33b3b;font-size:13.5px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -458,6 +464,9 @@ textarea{resize:vertical;min-height:60px}
   </div>
 </div>
 
+<div id="lg"><div class="bx"><h2>مؤسسة أنوار التاج</h2><p id="lgMsg">جارٍ التحميل...</p>
+<div id="lgForm" hidden><input id="lgU" autocomplete="username" placeholder="اسم المستخدم"><input id="lgP" type="password" autocomplete="current-password" placeholder="كلمة المرور"><div id="lgErr"></div><button class="btn" id="lgGo" type="button">دخول</button><button class="btn ghost" id="lgNew" type="button">ما عندي حساب، أطلب حساباً</button></div>
+<div id="rgForm" hidden><input id="rgShop" placeholder="اسم المحل"><input id="rgPhone" inputmode="tel" placeholder="رقم الهاتف"><input id="rgU" autocomplete="off" placeholder="اسم المستخدم الذي تريده"><input id="rgP" autocomplete="off" placeholder="كلمة المرور التي تريدها"><div id="rgErr"></div><button class="btn" id="rgGo" type="button">إرسال الطلب</button><button class="btn ghost" id="rgBack" type="button">رجوع</button></div></div></div>
 <div id="toast"></div>
 
 <script>
@@ -729,7 +738,7 @@ $("#send").onclick=()=>{
   if(/^https:\/\//.test(hook)){
     try{
       const cnt=S.cart.length;
-      const send=b64=>fetch(hook,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({shop:clean($("#shop").value),phone:clean($("#phone").value),text:m+(MISS.length?"\n⚠ بلا ملف الأمين (ناقص معرّف): "+MISS.join(" "):""),count:cnt,file:b64})}).catch(()=>{});
+      const send=b64=>fetch(hook,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({shop:clean($("#shop").value),phone:clean($("#phone").value),text:(LG.u?"👤 حساب: "+LG.u+"\n":"")+m+(MISS.length?"\n⚠ بلا ملف الأمين (ناقص معرّف): "+MISS.join(" "):""),count:cnt,file:b64})}).catch(()=>{});
       if(f)f.arrayBuffer().then(buf=>{let s2="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i++)s2+=String.fromCharCode(u[i]);send(btoa(s2))});
       else send("");
     }catch(e){}
@@ -785,6 +794,52 @@ function track(){
     fetch(hook,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({t:"visit",id:id,dev:dev})}).catch(()=>{});
   }catch(e){}
 }
-fetch("items.json?"+Date.now()).then(r=>r.json()).then(j=>{if(j&&j.items&&j.items.length){D=j;init()}}).catch(()=>{}).then(track);
+/* ===== تسجيل دخول الزبائن (تبويب "الزبائن" بالشيت) ===== */
+const LG={u:"",p:""};
+const lgHook=()=>((D.settings||{})["رابط استلام الطلبات"]||"").trim();
+const lgOn=()=>/^https:\/\//.test(lgHook());
+const lgCheck=(u,p,fresh)=>fetch(lgHook()+"?t=login&u="+encodeURIComponent(u)+"&p="+encodeURIComponent(p)+(fresh?"&fresh=1":"")).then(r=>r.json());
+function lgDone(r,u,p){
+  LG.u=u;LG.p=p;ls.s("lgu",u);ls.s("lgp",p);
+  if(r.shop){ls.s("shop",r.shop);$("#shop").value=r.shop;$("#shop").readOnly=true}
+  if(r.phone){ls.s("phone",r.phone);$("#phone").value=r.phone}
+  $("#lg").style.display="none";
+}
+function lgAsk(msg){$("#lgMsg").textContent="سجّل دخولك لمتابعة الطلب";$("#lgForm").hidden=false;$("#lgErr").textContent=msg||""}
+async function gate(){
+  if(!lgOn()){$("#lg").style.display="none";return}
+  const u=ls.g("lgu"),p=ls.g("lgp");
+  if(u&&p){
+    try{const r=await lgCheck(u,p,false);if(r&&r.ok){lgDone(r,u,p);return}ls.s("lgp","");lgAsk(r&&r.off?"هذا الحساب موقوف":"")}
+    catch(e){lgDone({shop:ls.g("shop"),phone:ls.g("phone")},u,p)}
+    return;
+  }
+  lgAsk("");
+}
+$("#lgGo").onclick=async()=>{
+  const u=$("#lgU").value.trim(),p=$("#lgP").value;
+  if(!u||!p){$("#lgErr").textContent="اكتب اسم المستخدم وكلمة المرور";return}
+  $("#lgGo").disabled=true;$("#lgErr").textContent="";
+  try{const r=await lgCheck(u,p,true);
+    if(r&&r.ok)lgDone(r,u,p);
+    else $("#lgErr").textContent=r&&r.locked?"محاولات كثيرة، جرّب بعد 15 دقيقة":r&&r.pending?"طلبك قيد المراجعة، سنتواصل معك":r&&r.off?"هذا الحساب موقوف":"اسم المستخدم أو كلمة المرور غير صحيحة"}
+  catch(e){$("#lgErr").textContent="تعذّر الاتصال، تأكد من الإنترنت"}
+  $("#lgGo").disabled=false;
+};
+$("#lgP").onkeydown=e=>{if(e.key==="Enter")$("#lgGo").click()};
+$("#lgNew").onclick=()=>{$("#lgForm").hidden=true;$("#rgForm").hidden=false;$("#lgMsg").textContent="طلب إنشاء حساب"};
+$("#rgBack").onclick=()=>{$("#rgForm").hidden=true;$("#lgForm").hidden=false;$("#lgMsg").textContent="سجّل دخولك لمتابعة الطلب"};
+$("#rgGo").onclick=async()=>{
+  const g=id=>$(id).value.trim(),shop=g("#rgShop"),phone=g("#rgPhone"),u=g("#rgU"),p=g("#rgP");
+  if(!shop||!u||!p){$("#rgErr").textContent="عبّي كل الخانات";return}
+  $("#rgGo").disabled=true;$("#rgErr").textContent="";
+  try{const q="?t=reg&u="+encodeURIComponent(u)+"&p="+encodeURIComponent(p)+"&shop="+encodeURIComponent(shop)+"&phone="+encodeURIComponent(phone);
+    const r=await fetch(lgHook()+q).then(x=>x.json());
+    if(r&&r.ok){$("#rgForm").hidden=true;$("#lgMsg").textContent="وصلنا طلبك، سنراجعه ونتواصل معك قريباً. بعد القبول سجّل دخولك بنفس الاسم وكلمة المرور."}
+    else $("#rgErr").textContent=(r&&r.err)||"تعذّر إرسال الطلب"}
+  catch(e){$("#rgErr").textContent="تعذّر الاتصال، تأكد من الإنترنت"}
+  $("#rgGo").disabled=false;
+};
+fetch("items.json?"+Date.now()).then(r=>r.json()).then(j=>{if(j&&j.items&&j.items.length){D=j;init()}}).catch(()=>{}).then(()=>{gate()}).then(track);
 </script>
 </body></html>
