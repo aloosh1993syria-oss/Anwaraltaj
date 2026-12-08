@@ -293,6 +293,7 @@ textarea{resize:vertical;min-height:60px}
 #lg .bx{width:100%;max-width:380px;background:var(--surface,#fff);border:1px solid var(--line,#dde5e0);border-radius:20px;padding:24px 20px;box-shadow:0 18px 50px -18px rgba(0,0,0,.35);text-align:center}
 #lg h2{margin:0 0 4px;font-size:20px}#lg p{margin:0 0 16px;color:var(--mut,#66786c);font-size:14px}
 #lg input{width:100%;font:inherit;padding:13px 14px;border:1.5px solid var(--line,#dde5e0);border-radius:13px;background:transparent;color:inherit;margin-bottom:10px;text-align:center}
+#lg .nt{font-size:12.5px;line-height:1.6;color:var(--mut,#66786c);margin:-4px 0 10px}
 #lg #lgErr,#lg #rgErr{min-height:20px;color:#d33b3b;font-size:13.5px;margin-bottom:8px}
 </style>
 </head>
@@ -466,7 +467,7 @@ textarea{resize:vertical;min-height:60px}
 
 <div id="lg"><div class="bx"><h2>مؤسسة أنوار التاج</h2><p id="lgMsg">جارٍ التحميل...</p>
 <div id="lgForm" hidden><input id="lgU" autocomplete="username" placeholder="اسم المستخدم"><input id="lgP" type="password" autocomplete="current-password" placeholder="كلمة المرور"><div id="lgErr"></div><button class="btn" id="lgGo" type="button">دخول</button><button class="btn ghost" id="lgNew" type="button">ما عندي حساب، أطلب حساباً</button></div>
-<div id="rgForm" hidden><input id="rgShop" placeholder="اسم المحل"><input id="rgPhone" inputmode="tel" placeholder="رقم الهاتف"><input id="rgU" autocomplete="off" placeholder="اسم المستخدم الذي تريده"><input id="rgP" autocomplete="off" placeholder="كلمة المرور التي تريدها"><div id="rgErr"></div><button class="btn" id="rgGo" type="button">إرسال الطلب</button><button class="btn ghost" id="rgBack" type="button">رجوع</button></div></div></div>
+<div id="rgForm" hidden><input id="rgShop" placeholder="اسم المحل"><input id="rgPhone" inputmode="tel" placeholder="رقم الهاتف"><input id="rgU" autocomplete="off" placeholder="اسم المستخدم الذي تريده"><div class="nt">اسم المستخدم بالعربي أو الإنجليزي وأرقام فقط، بدون فراغ وبدون رموز مثل - _ .</div><input id="rgP" autocomplete="off" placeholder="كلمة المرور التي تريدها"><div id="rgErr"></div><button class="btn" id="rgGo" type="button">إرسال الطلب</button><button class="btn ghost" id="rgBack" type="button">رجوع</button></div></div></div>
 <div id="toast"></div>
 
 <script>
@@ -488,6 +489,7 @@ const save=()=>ls.s("ata_cart_v3",JSON.stringify(S));
 const qOf=c=>{const l=S.cart.find(x=>x.c==c);return l?l.q:0};
 function setQ(c,v){
   v=Math.max(0,Math.min(9999,parseInt(v,10)||0));
+  if(LG.u&&!ls.g("noTrack")){EVADD[c]=v;if(!evT)evT=setTimeout(evFlush,15000)}
   const i=S.cart.findIndex(x=>x.c==c);
   if(!v){if(i>=0)S.cart.splice(i,1)}else if(i<0)S.cart.push({c,q:v});else S.cart[i].q=v;
   save();bar();
@@ -665,7 +667,7 @@ function revTotal(){
   return `<div class="summary-line"><span>الإجمالي التقريبي</span><strong>${fmt(s)} ل.س</strong></div><div style="font-size:11.5px;color:var(--mute)">السعر النهائي حسب الفاتورة${miss?" (في "+miss+" صنف بدون سعر)":""}</div>`;
 }
 const minOrd=()=>+((D.settings||{})["الحد الأدنى"])||0;
-function openSheet(){if(!S.cart.length)return;$("#shop").value=ls.g("shop")||$("#shop").value;$("#phone").value=ls.g("phone")||$("#phone").value;revRender();$("#sheet").classList.add("open")}
+function openSheet(){if(!S.cart.length)return;ev("cart",S.cart.length);$("#shop").value=ls.g("shop")||$("#shop").value;$("#phone").value=ls.g("phone")||$("#phone").value;revRender();$("#sheet").classList.add("open")}
 function closeSheet(){$("#sheet").classList.remove("open");repaintAll();if(view==="sel")render()}
 $("#open").onclick=openSheet;$("#close").onclick=closeSheet;
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
@@ -738,7 +740,7 @@ $("#send").onclick=()=>{
   if(/^https:\/\//.test(hook)){
     try{
       const cnt=S.cart.length;
-      const send=b64=>fetch(hook,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({shop:clean($("#shop").value),phone:clean($("#phone").value),text:(LG.u?"👤 حساب: "+LG.u+"\n":"")+m+(MISS.length?"\n⚠ بلا ملف الأمين (ناقص معرّف): "+MISS.join(" "):""),count:cnt,file:b64})}).catch(()=>{});
+      const send=b64=>fetch(hook,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({shop:clean($("#shop").value),phone:clean($("#phone").value),text:(LG.u?"👤 حساب: "+LG.u+(LG.d?" | الموزع: "+LG.d:"")+"\n":"")+m+(MISS.length?"\n⚠ بلا ملف الأمين (ناقص معرّف): "+MISS.join(" "):""),count:cnt,file:b64})}).catch(()=>{});
       if(f)f.arrayBuffer().then(buf=>{let s2="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i++)s2+=String.fromCharCode(u[i]);send(btoa(s2))});
       else send("");
     }catch(e){}
@@ -791,31 +793,49 @@ function track(){
     sessionStorage.setItem("v1","1");
     let id=ls.g("vid");if(!id){id=Math.random().toString(36).slice(2,10);ls.s("vid",id)}
     const dev=/Mobi|Android|iPhone/i.test(navigator.userAgent)?"موبايل":"كمبيوتر";
-    fetch(hook,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({t:"visit",id:id,dev:dev})}).catch(()=>{});
+    fetch(hook,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({t:"visit",id:id,dev:dev,u:LG.u})}).catch(()=>{});
   }catch(e){}
 }
 /* ===== تسجيل دخول الزبائن (تبويب "الزبائن" بالشيت) ===== */
-const LG={u:"",p:""};
-const lgHook=()=>((D.settings||{})["رابط استلام الطلبات"]||"").trim();
+const LG={u:"",p:"",d:""};
+const LG_URL="https://script.google.com/macros/s/AKfycbyqVBmIlHeyAfkaUPHxdOCgEJ6LcVpToIsH7ini1fIF5rIshWUgdxQWbFnk76fZnDyX/exec";
+const lgHook=()=>LG_URL;
 const lgOn=()=>/^https:\/\//.test(lgHook());
 const lgCheck=(u,p,fresh)=>fetch(lgHook()+"?t=login&u="+encodeURIComponent(u)+"&p="+encodeURIComponent(p)+(fresh?"&fresh=1":"")).then(r=>r.json());
 function lgDone(r,u,p){
-  LG.u=u;LG.p=p;ls.s("lgu",u);ls.s("lgp",p);
+  LG.u=u;LG.p=p;LG.d=r.dist||"";ls.s("lgu",u);ls.s("lgp",p);ls.s("lgwa",r.wa||"");ls.s("lgd",LG.d);
+  if(r.wa){const w=normPhone(r.wa);if(w)WA=w}
   if(r.shop){ls.s("shop",r.shop);$("#shop").value=r.shop;$("#shop").readOnly=true}
   if(r.phone){ls.s("phone",r.phone);$("#phone").value=r.phone}
   $("#lg").style.display="none";
+  ev("in","");track();
 }
 function lgAsk(msg){$("#lgMsg").textContent="سجّل دخولك لمتابعة الطلب";$("#lgForm").hidden=false;$("#lgErr").textContent=msg||""}
 async function gate(){
-  if(!lgOn()){$("#lg").style.display="none";return}
+  if(!lgOn()){$("#lg").style.display="none";track();return}
   const u=ls.g("lgu"),p=ls.g("lgp");
   if(u&&p){
     try{const r=await lgCheck(u,p,false);if(r&&r.ok){lgDone(r,u,p);return}ls.s("lgp","");lgAsk(r&&r.off?"هذا الحساب موقوف":"")}
-    catch(e){lgDone({shop:ls.g("shop"),phone:ls.g("phone")},u,p)}
+    catch(e){lgDone({shop:ls.g("shop"),phone:ls.g("phone"),wa:ls.g("lgwa"),dist:ls.g("lgd")},u,p)}
     return;
   }
   lgAsk("");
 }
+/* ===== نشاط الزبون (يظهر بصفحة الزيارات بلوحة التحكم) ===== */
+const EV=[],EVADD={};let evT=0;
+function evFlush(){
+  clearTimeout(evT);evT=0;
+  if(!LG.u)return;
+  Object.keys(EVADD).forEach(c=>{const it=byCode.get(c)||items.find(x=>String(x.code)===String(c));if(it&&EVADD[c]>0)EV.push([Date.now(),"add",it.name+" × "+EVADD[c]]);delete EVADD[c]});
+  if(!EV.length)return;
+  const list=EV.splice(0,40);
+  try{fetch(LG_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({t:"ev",u:LG.u,list:list})}).catch(()=>{})}catch(e){}
+  if(EV.length)evT=setTimeout(evFlush,5000);
+}
+function ev(k,v){if(!LG.u||ls.g("noTrack"))return;EV.push([Date.now(),k,String(v==null?"":v)]);if(!evT)evT=setTimeout(evFlush,15000)}
+addEventListener("pagehide",evFlush);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)evFlush()});
+let qe;$("#q").addEventListener("input",()=>{clearTimeout(qe);qe=setTimeout(()=>{const v=$("#q").value.trim();if(v.length>1)ev("q",v.slice(0,40)+"|"+L.length)},1600)});
 $("#lgGo").onclick=async()=>{
   const u=$("#lgU").value.trim(),p=$("#lgP").value;
   if(!u||!p){$("#lgErr").textContent="اكتب اسم المستخدم وكلمة المرور";return}
@@ -832,6 +852,7 @@ $("#rgBack").onclick=()=>{$("#rgForm").hidden=true;$("#lgForm").hidden=false;$("
 $("#rgGo").onclick=async()=>{
   const g=id=>$(id).value.trim(),shop=g("#rgShop"),phone=g("#rgPhone"),u=g("#rgU"),p=g("#rgP");
   if(!shop||!u||!p){$("#rgErr").textContent="عبّي كل الخانات";return}
+  if(!/^[A-Za-z0-9\u0600-\u06FF]{3,30}$/.test(u)){$("#rgErr").textContent="اسم المستخدم: 3 أحرف على الأقل، حروف وأرقام فقط، بدون فراغ أو رموز";return}
   $("#rgGo").disabled=true;$("#rgErr").textContent="";
   try{const q="?t=reg&u="+encodeURIComponent(u)+"&p="+encodeURIComponent(p)+"&shop="+encodeURIComponent(shop)+"&phone="+encodeURIComponent(phone);
     const r=await fetch(lgHook()+q).then(x=>x.json());
@@ -840,6 +861,6 @@ $("#rgGo").onclick=async()=>{
   catch(e){$("#rgErr").textContent="تعذّر الاتصال، تأكد من الإنترنت"}
   $("#rgGo").disabled=false;
 };
-fetch("items.json?"+Date.now()).then(r=>r.json()).then(j=>{if(j&&j.items&&j.items.length){D=j;init()}}).catch(()=>{}).then(()=>{gate()}).then(track);
+fetch("items.json?"+Date.now()).then(r=>r.json()).then(j=>{if(j&&j.items&&j.items.length){D=j;init()}}).catch(()=>{}).then(()=>{gate()});
 </script>
 </body></html>
