@@ -85,6 +85,7 @@ header .wrap{padding:12px 16px 10px}
 .search-box{position:relative;flex:1}
 .search-box svg{position:absolute;right:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mute);pointer-events:none}
 .search-box input{width:100%;font:inherit;font-size:14.5px;padding:11px 40px 11px 36px;border:1.5px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink);transition:border-color .15s,box-shadow .15s;backdrop-filter:blur(10px)}
+.search-box input#q{padding:11px 42px 11px 38px}
 .search-box input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px var(--acc-soft)}
 /* تطبيق الأندرويد (WebView): التمويه خلف مربع البحث يخرّب الكيبورد، فنستبدله بخلفية صلبة */
 html.wv header,html.wv body::before,html.wv .search-box input,html.wv .filter-sel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
