@@ -637,6 +637,40 @@ $("#q").addEventListener("compositionend",()=>{clearTimeout(qt);qt=setTimeout(re
   const again=()=>{if(document.activeElement===q&&!kb()){q.blur();setTimeout(()=>{q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}},40)}};
   q.addEventListener("touchend",()=>setTimeout(again,60),{passive:true});
 })();
+/* ===== إخفاء الكيبورد: عند Enter / التمرير / الضغط خارج الخانة ===== */
+(()=>{
+  const FIELD='input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea';
+  const SKIP='input,textarea,select,label,.search-box,.pw';
+  const active=()=>{const a=document.activeElement;return a&&a.matches&&a.matches(FIELD)?a:null};
+  const hide=()=>{const a=active();if(a)a.blur()};
+  let focusAt=0;
+  addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches(FIELD))focusAt=Date.now()},true);
+  /* ضغطة خارج الخانة (بعد انتهاء الضغطة حتى ما نخرب أزرار + و−). نتجاهل خانة انفتحت للتو بالكود (زر ملاحظة) */
+  document.addEventListener("click",e=>{
+    if(!active()||Date.now()-focusAt<400)return;
+    if(e.target.closest&&e.target.closest(SKIP))return;
+    hide();
+  });
+  /* تمرير بالإصبع: الحركة لازم تبدأ خارج الخانة (التمرير داخل ملاحظة طويلة ما يخفي الكيبورد) */
+  let y0=null,x0=0,inField=false;
+  addEventListener("touchstart",e=>{
+    const t=e.touches[0];if(!t||e.touches.length>1){y0=null;return}
+    y0=t.clientY;x0=t.clientX;inField=!!(e.target.closest&&e.target.closest(FIELD));
+  },{passive:true,capture:true});
+  addEventListener("touchmove",e=>{
+    if(y0==null||inField||!active())return;
+    const t=e.touches[0];if(!t)return;
+    if(Math.abs(t.clientY-y0)>14||Math.abs(t.clientX-x0)>14){y0=null;hide()}
+  },{passive:true,capture:true});
+  addEventListener("touchend",()=>{y0=null},{passive:true,capture:true});
+  addEventListener("wheel",()=>{if(active())hide()},{passive:true});
+  /* Enter / بحث على الكيبورد */
+  document.addEventListener("keydown",e=>{
+    if(e.key!=="Enter"||e.isComposing)return;
+    const a=e.target;
+    if(a&&a.tagName==="INPUT"&&(a.id==="q"||a.matches('[data-a="q"],.note-in,#shop,#phone')))setTimeout(()=>a.blur(),0);
+  });
+})();
 $("#clearQ").onclick=()=>{$("#q").value="";$("#clearQ").classList.remove("show");render()};
 $("#viewSel").onchange=e=>{view=e.target.value;render()};
 $("#moreBtn").onclick=more;
