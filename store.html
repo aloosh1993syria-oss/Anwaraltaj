@@ -478,6 +478,10 @@ textarea{resize:vertical;min-height:60px}
   </div>
 </header>
 
+<div id="remind" hidden style="display:none;gap:10px;align-items:center;padding:10px 14px;background:#fff4d6;color:#5c4300;font-size:14px;font-weight:700;border-bottom:1px solid #e8c766">
+  <span id="remindTxt" style="flex:1"></span>
+  <button type="button" id="remindX" aria-label="إغلاق" style="border:0;background:none;color:inherit;font:inherit;font-size:16px;cursor:pointer;padding:4px 8px">✕</button>
+</div>
 <div id="banner">
   <div class="track"><span class="txt short" id="bannerTxt"></span></div>
   <button class="close" id="bannerClose" type="button" aria-label="إغلاق">✕</button>
@@ -991,6 +995,16 @@ const lgHook=()=>LG_URL;
 const lgOn=()=>/^https:\/\//.test(lgHook());
 const lgCheck=(u,p,fresh)=>fetch(lgHook()+"?t=login&u="+encodeURIComponent(u)+"&p="+encodeURIComponent(p)+(fresh?"&fresh=1":"")).then(r=>r.json());
 const today=()=>new Date().toDateString();
+/* ===== شريط تذكير الطلبية ===== */
+function remindShow(t){const e=$("#remind");$("#remindTxt").textContent=t||"";e.hidden=!t;e.style.display=t?"flex":"none"}
+$("#remindX").onclick=()=>{ls.s("rmx",today());remindShow("")};
+let remindAt=0;
+async function remindCheck(){
+  if(!LG.u||ls.g("rmx")===today()||Date.now()-remindAt<60000)return;
+  remindAt=Date.now();
+  try{const r=await api({t:"remind",u:LG.u,p:LG.p},15000);remindShow(r&&r.ok&&r.on&&r.today?"🛒 "+r.text:"")}catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)remindCheck()});
 function lgDone(r,u,p){
   LG.u=u;LG.p=p;LG.d=r.dist||"";ls.s("lgu",u);ls.s("lgp",p);ls.s("lgwa",r.wa||"");ls.s("lgd",LG.d);
   if(r.wa){const w=normPhone(r.wa);if(w){WA=w;TEL=w.startsWith("963")?"0"+w.slice(3):"+"+w;const a=document.querySelector("#info a[href^='tel:']");if(a){a.href="tel:+"+WA;a.textContent=TEL}}}
@@ -998,9 +1012,9 @@ function lgDone(r,u,p){
   if(r.phone){ls.s("phone",r.phone);$("#phone").value=r.phone}
   $("#lg").style.display="none";
   $("#mineBtn").hidden=false;$("#profBtn").hidden=false;nameInit();prevInit();favInit(r);
-  if(!LG.in){LG.in=1;ev("in","");track();setTimeout(mineBoot,2500)}
+  if(!LG.in){LG.in=1;ev("in","");track();setTimeout(mineBoot,2500);setTimeout(remindCheck,3500)}
 }
-function forceLogin(msg){ls.s("lgp","");ls.s("lgt","");$("#mineBtn").hidden=true;$("#profBtn").hidden=true;$("#lg").style.display="";lgAsk(msg)}
+function forceLogin(msg){remindShow("");ls.s("lgp","");ls.s("lgt","");$("#mineBtn").hidden=true;$("#profBtn").hidden=true;$("#lg").style.display="";lgAsk(msg)}
 function lgAsk(msg){$("#lgMsg").textContent="سجّل دخولك لمتابعة الطلب";$("#lgForm").hidden=false;$("#lgErr").textContent=msg||""}
 async function gate(){
   if(!lgOn()){$("#lg").style.display="none";track();return}
@@ -1086,6 +1100,7 @@ function showDone(m,saved){
   $("#waNum").textContent="+"+WA;
   $("#doneTxt").innerHTML=saved?"✅ <b>"+(saved.edit?"انحفظ التعديل":"انحفظت طلبيتك")+(saved.num?" برقم "+esc(saved.num):"")+"</b>. انفتح واتساب، اضغط <b>إرسال</b> داخل المحادثة.":"⚠️ الطلبية <b>ما انحفظت بالنظام</b>. لازم تضغط <b>إرسال</b> داخل محادثة واتساب حتى توصلنا.";
   LASTMSG=m;$("#dMine").hidden=!saved;
+  if(saved)remindShow("");
   if(saved){ /* انحفظت: سطر صغير بدل النافذة */
     $("#dNew").click();window.scrollTo(0,0);showWabar(saved.num||"");
     setTimeout(()=>{location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(m)},900);return;
