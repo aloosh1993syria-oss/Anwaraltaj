@@ -1,6 +1,20 @@
 import csv,io,json,os,re,urllib.request,urllib.parse
 ID="12tQHdv3A0-9W66s-xIJZ3VkbjumE2EnzwlG2MsVPqlc"
+# إذا وُجد SYNC_KEY نقرأ من السكربت (الشيت خاص)، وإلا من الرابط العام كالسابق
+API="https://script.google.com/macros/s/AKfycbyqVBmIlHeyAfkaUPHxdOCgEJ6LcVpToIsH7ini1fIF5rIshWUgdxQWbFnk76fZnDyX/exec"
+KEY=os.environ.get("SYNC_KEY","").strip()
+TABS=None
 def get(sheet=None):
+    global TABS
+    if KEY:
+        if TABS is None:
+            body=json.dumps({"t":"export","key":KEY}).encode()
+            r=json.loads(urllib.request.urlopen(urllib.request.Request(API,data=body,headers={"Content-Type":"text/plain"}),timeout=120).read().decode("utf-8"))
+            if not r.get("ok"): raise SystemExit("السكربت رفض التصدير: "+str(r.get("err") or r.get("auth")))
+            TABS=r["tabs"];print("المصدر: السكربت (شيت خاص)")
+        t=TABS.get(sheet or "")
+        if t is None: raise KeyError("تبويب غير موجود: "+(sheet or "المواد"))
+        return t
     u=f"https://docs.google.com/spreadsheets/d/{ID}/gviz/tq?tqx=out:csv"
     if sheet: u+="&sheet="+urllib.parse.quote(sheet)
     return list(csv.reader(io.StringIO(urllib.request.urlopen(u,timeout=60).read().decode("utf-8"))))
@@ -45,6 +59,7 @@ for x in rows:
     if x[10].strip() in ("لا","no","No","0","مخفي"): continue
     items.append({"code":x[0].strip(),"name":x[1].strip(),"u1":PAT.sub("",x[2]).strip(),"u2":x[3].strip(),"c2":n(x[4]),"u3":x[5].strip(),"c3":n(x[6]),"cat":x[7].strip(),"sale":x[8].strip(),"price":pf(x[9])})
     if x[12].strip()=="نعم": items[-1]["new"]=1
+if not items: raise SystemExit("لا توجد مواد: لن أكتب items.json")
 P=prices_tab(st.get("عمود السعر","السعر"))
 if P is None:
     # حماية: التبويب مفقود/فاضي -> نحافظ على آخر أسعار معروفة، وإلا عمود J
