@@ -544,7 +544,7 @@ textarea{resize:vertical;min-height:60px}
 
 <div id="lg"><div class="bx"><h2>مؤسسة أنوار التاج</h2><p id="lgMsg">جارٍ التحميل...</p>
 <div id="lgForm" hidden><input id="lgU" autocomplete="username" placeholder="اسم المستخدم"><div class="pw"><input id="lgP" type="password" autocomplete="current-password" placeholder="كلمة المرور"><button type="button" data-eye aria-label="إظهار كلمة السر"></button></div><div id="lgErr"></div><button class="btn" id="lgGo" type="button">دخول</button><button class="btn ghost" id="lgNew" type="button">ما عندي حساب، أطلب حساباً</button></div>
-<div id="rgForm" hidden><input id="rgShop" placeholder="اسم المحل"><input id="rgPhone" inputmode="tel" placeholder="رقم الهاتف"><input id="rgU" autocomplete="off" placeholder="اسم المستخدم الذي تريده"><div class="nt">اسم المستخدم بالعربي أو الإنجليزي وأرقام فقط، بدون فراغ وبدون رموز مثل - _ .</div><div class="pw"><input id="rgP" type="password" autocomplete="new-password" placeholder="كلمة المرور التي تريدها"><button type="button" data-eye aria-label="إظهار كلمة السر"></button></div><div id="rgErr"></div><button class="btn" id="rgGo" type="button">إرسال الطلب</button><button class="btn ghost" id="rgBack" type="button">رجوع</button></div></div></div>
+<div id="rgForm" hidden><input id="rgShop" placeholder="اسم المحل"><input id="rgPhone" inputmode="tel" placeholder="رقم الهاتف"><input id="rgU" autocomplete="off" placeholder="اسم المستخدم الذي تريده"><div class="nt">اسم المستخدم بالعربي أو الإنجليزي وأرقام، بدون فراغ، ومسموح فقط بالرموز - _ .</div><div class="pw"><input id="rgP" type="password" autocomplete="new-password" placeholder="كلمة المرور التي تريدها"><button type="button" data-eye aria-label="إظهار كلمة السر"></button></div><div id="rgErr"></div><button class="btn" id="rgGo" type="button">إرسال الطلب</button><button class="btn ghost" id="rgBack" type="button">رجوع</button></div></div></div>
 <div class="modal" id="prof">
   <div class="panel">
     <div class="sheet-handle"></div>
@@ -1060,7 +1060,7 @@ $("#rgBack").onclick=()=>{$("#rgForm").hidden=true;$("#lgForm").hidden=false;$("
 $("#rgGo").onclick=async()=>{
   const g=id=>$(id).value.trim(),shop=g("#rgShop"),phone=g("#rgPhone"),u=g("#rgU"),p=g("#rgP");
   if(!shop||!u||!p){$("#rgErr").textContent="عبّي كل الخانات";return}
-  if(!/^[A-Za-z0-9\u0600-\u06FF]{3,30}$/.test(u)){$("#rgErr").textContent="اسم المستخدم: 3 أحرف على الأقل، حروف وأرقام فقط، بدون فراغ أو رموز";return}
+  if(!/^[A-Za-z0-9\u0600-\u06FF._-]{3,30}$/.test(u)){$("#rgErr").textContent="اسم المستخدم: من 3 إلى 30 خانة، حروف وأرقام و - _ . فقط، بدون فراغ";return}
   $("#rgGo").disabled=true;$("#rgErr").textContent="";
   try{const q="?t=reg&u="+encodeURIComponent(u)+"&p="+encodeURIComponent(p)+"&shop="+encodeURIComponent(shop)+"&phone="+encodeURIComponent(phone);
     const r=await fetch(lgHook()+q).then(x=>x.json());
